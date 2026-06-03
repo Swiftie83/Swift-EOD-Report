@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swift Equity Solutions - EOD Report Engine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #efeae2;
+            color: #111b21;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .phone-wrapper {
+            width: 100%;
+            max-width: 650px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid #e1e9eb;
+        }
+
+        /* WhatsApp Style Light Header */
+        .wa-header {
+            background-color: #008069;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .wa-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #008069;
+            font-size: 1.1em;
+        }
+
+        .header-info h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .header-info p {
+            font-size: 13px;
+            color: #d1ecf1;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: #f0f2f5;
+            padding: 12px 16px;
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid #e9edef;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #00a884;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #008f72;
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: #008069;
+            border: 1px solid #ced5d8;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8f9fa;
+        }
+
+        .btn-add-lead {
+            background-color: #25d366;
+            color: white;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            display: inline-flex;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s;
+        }
+        
+        .btn-add-lead:active {
+            transform: scale(0.98);
+        }
+
+        /* Chat Workspace Canvas */
+        .chat-container {
+            background-color: #efeae2;
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+            opacity: 0.98;
+            padding: 20px;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
+        /* Message Bubble Container */
+        .message-bubble {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 14px;
+            max-width: 100%;
+            position: relative;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            color: #008069;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 15px 0 8px 0;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e9edef;
+            padding-bottom: 4px;
+        }
+
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+
+        /* Row Layouts */
+        .input-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        .input-row label {
+            font-size: 14px;
+            color: #111b21;
+            min-width: 140px;
+        }
+
+        .input-row.sub-label label {
+            padding-left: 15px;
+            color: #667781;
+            font-size: 13.5px;
+        }
+
+        /* Elegant WhatsApp Light Inputs */
+        input[type="text"], input[type="number"], textarea {
+            flex: 1;
+            background-color: #f0f2f5;
+            border: 1px solid #e9edef;
+            color: #111b21;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+            border-color: #008069;
+            background-color: #ffffff;
+        }
+
+        textarea {
+            width: 100%;
+            height: 60px;
+            resize: vertical;
+        }
+
+        .lead-box {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border-left: 3px solid #25d366;
+            position: relative;
+        }
+
+        .lead-box h4 {
+            font-size: 13px;
+            color: #008069;
+            margin-bottom: 8px;
+        }
+
+        .btn-remove-lead {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #ea0038;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .timestamp {
+            font-size: 11px;
+            color: #667781;
+            text-align: right;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-wrapper">
+        <!-- System Top Bar Profile Header -->
+        <div class="wa-header">
+            <div class="wa-header-left">
+                <div class="avatar">SE</div>
+                <div class="header-info">
+                    <h2>Swift Equity Operations Dashboard</h2>
+                    <p>EOD Submission Node</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Actions Trigger Deck -->
+        <div class="control-panel">
+            <button class="btn btn-primary" onclick="copyToWhatsApp()">📋 Copy for WhatsApp</button>
+            <button class="btn btn-secondary" onclick="downloadReportHTML()">💾 Download Report HTML</button>
+        </div>
+
+        <!-- Main Form Stream Area -->
+        <form id="eodForm" class="chat-container" onsubmit="event.preventDefault();">
+            <div class="message-bubble">
+                
+                <div class="section-title">📋 Meta Metadata</div>
+                <div class="input-row">
+                    <label for="eod_date">Date:</label>
+                    <input type="text" id="eod_date" placeholder="e.g., June 2, 2026">
+                </div>
+                <div class="input-row">
+                    <label for="va_name">VA Name:</label>
+                    <input type="text" id="va_name" placeholder="Enter full name">
+                </div>
+                <div class="input-row">
+                    <label for="logged_hours">Logged Hours:</label>
+                    <input type="number" id="logged_hours" value="8">
+                </div>
+
+                <div class="section-title">📞 Cold Calling Metrics</div>
+                <div class="input-row sub-label">
+                    <label for="cc_total">Total Calls Made:</label>
+                    <input type="number" id="cc_total" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="cc_followup">Follow-Up Calls:</label>
+                    <input type="number" id="cc_followup" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="cc_interested">Sellers Submitted:</label>
+                    <input type="number" id="cc_interested" placeholder="0">
+                </div>
+
+                <div class="section-title">💬 SMS Outreach Engine</div>
+                
+                <h4 style="font-size: 13px; color: #667781; margin: 5px 0;">🏝️ Florida Campaign</h4>
+                <div class="input-row sub-label">
+                    <label for="sms_fl_sent">SMS Sent:</label>
+                    <input type="number" id="sms_fl_sent" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="sms_fl_del">SMS Delivered:</label>
+                    <input type="number" id="sms_fl_del" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="sms_fl_pos">Positive Replies:</label>
+                    <input type="number" id="sms_fl_pos" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="sms_fl_total">Total Responses:</label>
+                    <input type="number" id="sms_fl_total" placeholder="0">
+                </div>
+
+                <h4 style="font-size: 13px; color: #667781; margin: 10px 0 5px 0;">🤠 Texas Campaign</h4>
+                <div class="input-row sub-label">
+                    <label for="sms_tx_sent">SMS Sent:</label>
+                    <input type="number" id="sms_tx_sent" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="sms_tx_del">SMS Delivered:</label>
+                    <input type="number" id="sms_tx_del" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="sms_tx_pos">Positive Replies:</label>
+                    <input type="number" id="sms_tx_pos" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="sms_tx_total">Total Responses:</label>
+                    <input type="number" id="sms_tx_total" placeholder="0">
+                </div>
+
+                <h4 style="font-size: 13px; color: #667781; margin: 10px 0 5px 0;">☀️ California Campaign</h4>
+                <div class="input-row sub-label">
+                    <label for="sms_ca_sent">SMS Sent:</label>
+                    <input type="number" id="sms_ca_sent" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="sms_ca_del">SMS Delivered:</label>
+                    <input type="number" id="sms_ca_del" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="sms_ca_pos">Positive Replies:</label>
+                    <input type="number" id="sms_ca_pos" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="sms_ca_total">Total Responses:</label>
+                    <input type="number" id="sms_ca_total" placeholder="0">
+                </div>
+
+                <div class="section-title">📊 SMS Management Logs</div>
+                <textarea id="sms_feedback" placeholder="Enter performance feedback comments here..."></textarea>
+
+                <div class="section-title">✉️ Email Outreach Engine</div>
+                
+                <h4 style="font-size: 13px; color: #667781; margin: 5px 0;">🤠 Texas Campaign</h4>
+                <div class="input-row sub-label">
+                    <label for="email_tx_sent">Emails Sent:</label>
+                    <input type="number" id="email_tx_sent" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="email_tx_del">Emails Delivered:</label>
+                    <input type="number" id="email_tx_del" placeholder="0">
+                </div>
+
+                <h4 style="font-size: 13px; color: #667781; margin: 10px 0 5px 0;">🏝️ Florida Campaign</h4>
+                <div class="input-row sub-label">
+                    <label for="email_fl_sent">Emails Sent:</label>
+                    <input type="number" id="email_fl_sent" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="email_fl_del">Emails Delivered:</label>
+                    <input type="number" id="email_fl_del" placeholder="0">
+                </div>
+
+                <h4 style="font-size: 13px; color: #667781; margin: 10px 0 5px 0;">☀️ California Campaign</h4>
+                <div class="input-row sub-label">
+                    <label for="email_ca_sent">Emails Sent:</label>
+                    <input type="number" id="email_ca_sent" placeholder="0">
+                </div>
+                <div class="input-row sub-label">
+                    <label for="email_ca_del">Emails Delivered:</label>
+                    <input type="number" id="email_ca_del" placeholder="0">
+                </div>
+
+                <div class="section-title">🚀 Hot Deal Leads Submitted</div>
+                
+                <div id="leadsContainer">
+                    <div class="lead-box">
+                        <h4>Lead #1</h4>
+                        <div class="input-row sub-label">
+                            <label>Seller Name:</label>
+                            <input type="text" class="lead-name" placeholder="Full name">
+                        </div>
+                        <div class="input-row sub-label">
+                            <label>Phone:</label>
+                            <input type="text" class="lead-phone" placeholder="Phone layout">
+                        </div>
+                        <div class="input-row sub-label">
+                            <label>Property Address:</label>
+                            <input type="text" class="lead-addr" placeholder="Full street address">
+                        </div>
+                    </div>
+
+                    <div class="lead-box">
+                        <h4>Lead #2</h4>
+                        <div class="input-row sub-label">
+                            <label>Seller Name:</label>
+                            <input type="text" class="lead-name" placeholder="Full name">
+                        </div>
+                        <div class="input-row sub-label">
+                            <label>Phone:</label>
+                            <input type="text" class="lead-phone" placeholder="Phone layout">
+                        </div>
+                        <div class="input-row sub-label">
+                            <label>Property Address:</label>
+                            <input type="text" class="lead-addr" placeholder="Full street address">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-add-lead" onclick="addNewLeadField()">➕ Add Another Lead</button>
+
+                <div class="section-title">💬 Interested SMS Pipeline Sellers</div>
+                <textarea id="sms_interested_sellers" placeholder="List any additional positive leads here..."></textarea>
+
+                <div class="section-title">📝 Operational Notes</div>
+                <textarea id="additional_notes">
+• Continued outreach efforts across Florida and Texas markets to identify motivated sellers and create new acquisition opportunities.
+• Maintained consistent follow-up efforts with property owners.
+• Followed up with previously contacted sellers, resulting in two qualified leads being submitted today.</textarea>
+
+                <div class="timestamp">Swift Systems Automation Node</div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Script Block Core Logic Processing Matrix -->
+    <script>
+        // Pre-fill today's current working timestamp pipeline
+        document.getElementById('eod_date').value = new Date().toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        let leadCount = 2;
+
+        function addNewLeadField() {
+            leadCount++;
+            const container = document.getElementById('leadsContainer');
+            const leadHtml = `
+                <div class="lead-box" id="lead_box_${leadCount}">
+                    <h4>Lead #${leadCount}</h4>
+                    <button type="button" class="btn-remove-lead" onclick="removeLeadField(${leadCount})">Remove</button>
+                    <div class="input-row sub-label">
+                        <label>Seller Name:</label>
+                        <input type="text" class="lead-name" placeholder="Full name">
+                    </div>
+                    <div class="input-row sub-label">
+                        <label>Phone:</label>
+                        <input type="text" class="lead-phone" placeholder="Phone layout">
+                    </div>
+                    <div class="input-row sub-label">
+                        <label>Property Address:</label>
+                        <input type="text" class="lead-addr" placeholder="Full street address">
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', leadHtml);
+        }
+
+        function removeLeadField(id) {
+            const element = document.getElementById(`lead_box_${id}`);
+            if (element) {
+                element.remove();
+                recalculateLeadNumbers();
+            }
+        }
+
+        function recalculateLeadNumbers() {
+            const boxes = document.querySelectorAll('#leadsContainer .lead-box');
+            leadCount = 0;
+            boxes.forEach((box, index) => {
+                leadCount = index + 1;
+                box.id = `lead_box_${leadCount}`;
+                box.querySelector('h4').innerText = `Lead #${leadCount}`;
+                const removeBtn = box.querySelector('.btn-remove-lead');
+                if (removeBtn) {
+                    removeBtn.setAttribute('onclick', `removeLeadField(${leadCount})`);
+                }
+            });
+        }
+
+        function generateRawTextOutput() {
+            const v = (id) => document.getElementById(id).value || "0";
+            const t = (id) => document.getElementById(id).value.trim() || "N/A";
+
+            // Process dynamic runtime leads list matrix
+            let leadsText = "";
+            const boxes = document.querySelectorAll('#leadsContainer .lead-box');
+            boxes.forEach((box, index) => {
+                const name = box.querySelector('.lead-name').value.trim() || "N/A";
+                const phone = box.querySelector('.lead-phone').value.trim() || "N/A";
+                const addr = box.querySelector('.lead-addr').value.trim() || "N/A";
+                leadsText += `\n*Lead #${index + 1}:*\n• Seller Name: ${name}\n• Phone: ${phone}\n• Property Address: ${addr}\n`;
+            });
+
+            if(boxes.length === 0) leadsText = "\nNo leads submitted today.\n";
+
+            return `* Swift Equity Solutions | EOD Report *
+
+*Date:* ${t('eod_date')}
+*VA Name:* ${t('va_name')}
+*Logged Hours:* ${v('logged_hours')}
+
+====================
+*Tasks Accomplished*
+====================
+
+*Cold Calling*
+• Total Calls Made: ${v('cc_total')}
+• Follow-Up Calls: ${v('cc_followup')}
+• Interested Sellers Submitted: ${v('cc_interested')}
+
+*SMS Outreach*
+
+*Florida Campaign*
+• SMS Sent: ${v('sms_fl_sent')}
+• SMS Delivered: ${v('sms_fl_del')}
+• Positive Replies: ${v('sms_fl_pos')}
+• Total Responses: ${v('sms_fl_total')}
+
+*Texas Campaign*
+• SMS Sent: ${v('sms_tx_sent')}
+• SMS Delivered: ${v('sms_tx_del')}
+• Positive Replies: ${v('sms_tx_pos')}
+• Total Responses: ${v('sms_tx_total')}
+
+*California Campaign*
+• SMS Sent: ${v('sms_ca_sent')}
+• SMS Delivered: ${v('sms_ca_del')}
+• Positive Replies: ${v('sms_ca_pos')}
+• Total Responses: ${v('sms_ca_total')}
+
+*SMS Management Feedback:*
+${t('sms_feedback')}
+
+*Email Outreach*
+
+*Texas Campaign*
+• Emails Sent: ${v('email_tx_sent')}
+• Emails Delivered: ${v('email_tx_del')}
+
+*Florida Campaign*
+• Emails Sent: ${v('email_fl_sent')}
+• Emails Delivered: ${v('email_fl_del')}
+
+*California Campaign*
+• Emails Sent: ${v('email_ca_sent')}
+• Emails Delivered: ${v('email_ca_del')}
+
+====================
+*Leads Submitted*
+====================${leadsText}
+*Interested Sellers Through SMS:*
+${t('sms_interested_sellers')}
+
+====================
+*Additional Notes*
+====================
+${t('additional_notes')}`;
+        }
+
+        function copyToWhatsApp() {
+            const outputText = generateRawTextOutput();
+            navigator.clipboard.writeText(outputText).then(() => {
+                alert('🚀 EOD formatted successfully and copied to clipboard! Ready to paste into WhatsApp.');
+            }).catch(err => {
+                alert('Error copying to clipboard: ' + err);
+            });
+        }
+
+        function downloadReportHTML() {
+            // Re-sync input values explicitly into values attributes for static file structural exports
+            const formClone = document.getElementById('eodForm').cloneNode(true);
+            
+            // Mirror inputs values safely
+            const originalInputs = document.querySelectorAll('#eodForm input, #eodForm textarea');
+            const clonedInputs = formClone.querySelectorAll('input, textarea');
+            
+            originalInputs.forEach((orig, idx) => {
+                if (orig.tagName === 'TEXTAREA') {
+                    clonedInputs[idx].innerHTML = orig.value;
+                } else {
+                    clonedInputs[idx].setAttribute('value', orig.value);
+                }
+                clonedInputs[idx].style.border = 'none';
+                clonedInputs[idx].style.background = 'transparent';
+                clonedInputs[idx].style.pointerEvents = 'none';
+            });
+
+            // Remove control utility buttons from clean historical download copies
+            const addBtn = formClone.querySelector('.btn-add-lead');
+            if(addBtn) addBtn.remove();
+            formClone.querySelectorAll('.btn-remove-lead').forEach(b => b.remove());
+
+            const standaloneHTML = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Swift Equity EOD Archive - ${document.getElementById('eod_date').value}</title>
+    <style>
+        body { background-color: #efeae2; color: #111b21; font-family: sans-serif; padding: 40px; display:flex; justify-content:center;}
+        .phone-wrapper { width: 100%; max-width: 650px; background-color: #ffffff; border-radius: 12px; border: 1px solid #e1e9eb; overflow:hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05);}
+        .wa-header { background-color: #008069; padding: 16px; color: white; font-weight: bold;}
+        .chat-container { background-color: #efeae2; padding: 20px; }
+        .message-bubble { background-color: #ffffff; border-radius: 8px; padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .section-title { color: #008069; font-size: 14px; font-weight: 700; text-transform: uppercase; margin: 15px 0 8px 0; border-bottom: 1px solid #e9edef; padding-bottom: 4px; }
+        .input-row { display: flex; margin-bottom: 8px; font-size: 14px;}
+        .input-row label { min-width: 160px; color: #667781; }
+        .lead-box { background: #f8f9fa; padding: 10px; border-radius: 6px; margin-bottom: 8px; border-left: 3px solid #25d366; }
+        h4 { color: #008069; margin: 10px 0 5px 0; font-size: 13px;}
+        textarea, input { color: #111b21; font-size: 14px; font-family: inherit;}
+    </style>
+</head>
+<body>
+    <div class="phone-wrapper">
+        <div class="wa-header">Swift Equity Solutions LLC - Archived Daily Report Node</div>
+        <div class="chat-container">
+            <div class="message-bubble">
+                ${formClone.innerHTML}
+            </div>
+        </div>
+    </div>
+</body>
+</html>`;
+
+            const blob = new Blob([standaloneHTML], { type: 'text/html' });
+            const a = document.createElement('a');
+            const fileDate = document.getElementById('eod_date').value.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            a.href = URL.createObjectURL(blob);
+            a.download = `swift_eod_report_${fileDate}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
